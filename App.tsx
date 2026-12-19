@@ -9,7 +9,6 @@ import WorkExperience from './components/WorkExperience';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollToTopButton from './components/ScrollToTopButton';
-import AIChatbot from './components/AIChatbot';
 
 const App: React.FC = () => {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -39,7 +38,6 @@ const App: React.FC = () => {
         </div>
         <CustomScrollbar scrollContainerRef={scrollContainerRef} hideOnTop={true} />
       </div>
-      {/* <AIChatbot /> */}
     </div>
   );
 };

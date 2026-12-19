@@ -29,7 +29,7 @@ const Hero: React.FC<HeroProps> = ({ scrollContainerRef }) => {
         }
         targetPosition = offsetTop;
       }
-      
+
       const startPosition = container.scrollTop;
       const distance = targetPosition - startPosition;
 
@@ -92,20 +92,8 @@ const Hero: React.FC<HeroProps> = ({ scrollContainerRef }) => {
   ];
 
   return (
-    <section id="hero" className="relative min-h-[85vh] lg:min-h-screen flex items-center bg-white dark:bg-gray-950 transition-colors duration-500 py-4 lg:py-0 pt-[110px] md:pt-[81px]">
-      {/* Background Gradient Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none bg-white dark:bg-gray-950">
-        {/* Ambient Gradient Mesh - Dark Mode */}
-        <div className="hidden dark:block absolute inset-0 opacity-40">
-          <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/20 blur-[120px]"></div>
-          <div className="absolute bottom-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-600/20 blur-[120px]"></div>
-          
-          {/* Fill Top Right and Bottom Right completely */}
-          <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-sky-500/15 blur-[120px]"></div>
-          <div className="absolute bottom-[-15%] right-[-15%] w-[60%] h-[60%] rounded-full bg-blue-600/15 blur-[120px]"></div>
-          <div className="absolute top-[40%] right-[10%] w-[40%] h-[40%] rounded-full bg-indigo-500/10 blur-[100px]"></div>
-        </div>
-      </div>
+    <section id="hero" className="relative min-h-[85vh] lg:min-h-screen flex items-center overflow-hidden bg-white dark:bg-gray-950 transition-colors duration-500 py-4 lg:py-0 pt-[110px] md:pt-[81px]">
+
       <div className="container mx-auto px-6 md:px-12 relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-20">
 
@@ -276,7 +264,8 @@ const Hero: React.FC<HeroProps> = ({ scrollContainerRef }) => {
                 </span>
 
                 {/* Custom Animation Keyframes for Triple Chevron */}
-                <style dangerouslySetInnerHTML={{ __html: `
+                <style dangerouslySetInnerHTML={{
+                  __html: `
                   @keyframes slide {
                     0%, 100% { transform: translateX(0); opacity: 0.3; }
                     50% { transform: translateX(5px); opacity: 1; }

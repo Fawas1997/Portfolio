@@ -7,7 +7,6 @@ This document outlines the high-level file and directory structure of the projec
 │
 ├── components/          # Reusable UI components
 │   ├── About.tsx        # About me section
-│   ├── AIChatbot.tsx    # AI chatbot component (integrates with Gemini API)
 │   ├── Banner.tsx       # UI banner
 │   ├── Contact.tsx      # Contact form/info section
 │   ├── Experience.tsx   # Experience section
@@ -28,8 +27,6 @@ This document outlines the high-level file and directory structure of the projec
 │
 ├── LanguageContext.tsx  # React Context for handling i18n (Internationalization)
 ├── translations.ts      # Dictionary/data file for multi-language support
-│
-├── lambda_web_chat.py   # Python backend/serverless function for the chatbot
 │
 ├── vite.config.ts       # Vite bundler configuration
 ├── tsconfig.json        # TypeScript compiler configuration

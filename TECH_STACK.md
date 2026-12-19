@@ -19,10 +19,6 @@ This file defines the technology stack used in this portfolio project. When sugg
 - **Lucide React**: `^0.575.0` - SVG icon library.
 - **React Icons**: `^5.5.0` - Additional icon sets.
 
-## Backend / API Integrations
-- **Gemini API**: Configured in Vite for use in an AI chatbot feature.
-- **Python**: A Python script (`lambda_web_chat.py`) is present, suggesting a serverless backend or AWS Lambda function integration.
-
 ## Routing
 - Single Page Application (SPA) structure, currently not utilizing a dedicated router (like React Router), relying on component rendering.
 

@@ -17,11 +17,6 @@ The application is a modern Single Page Application (SPA) built using **React 19
   - UI micro-interactions and scroll reveals use the `motion` package.
   - Complex vector animations are handled by `@lottiefiles/dotlottie-react`.
 
-## 2. AI Chatbot Integration
-The portfolio includes an AI Chatbot (`AIChatbot.tsx`).
-- **Environment**: API keys (`GEMINI_API_KEY`) are injected via Vite's `define` configuration.
-- **Backend/Serverless**: There is a Python script (`lambda_web_chat.py`), which likely serves as an AWS Lambda function or backend endpoint to process chat requests securely, rather than calling the API directly from the frontend to protect API keys.
-
-## 3. Build & Deployment Pipeline
+## 2. Build & Deployment Pipeline
 - **Bundler**: Vite provides an extremely fast dev server and produces highly optimized production builds using Rollup under the hood.
 - **Hosting**: Configured for Vercel deployment (indicated by `vercel.json`), taking advantage of Edge caching and serverless functions if needed.

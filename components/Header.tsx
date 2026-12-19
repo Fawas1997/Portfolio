@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { FiSun, FiMoon, FiDownload } from 'react-icons/fi';
+import { FiSun, FiMoon, FiDownload, FiChevronDown } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../LanguageContext';
 import { translations } from '../translations';
@@ -14,6 +14,9 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
   const { language, setLanguage } = useLanguage();
   const t = translations[language].nav;
   const [isOpen, setIsOpen] = useState(false);
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [isMobileResumeOpen, setIsMobileResumeOpen] = useState(false);
+  const resumeDropdownRef = React.useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState(() => {
     const manual = localStorage.getItem('theme-manual');
     if (manual) return manual;
@@ -37,6 +40,41 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
     { title: t.contact, id: 'contact' },
   ];
 
+  const resumeOptions = [
+    {
+      lang: 'TH',
+      label: language === 'th' ? 'ภาษาไทย' : 'Thai',
+      href: '/logoprofile/Resume_Fawas_Thongkham_TH.pdf',
+      flag: '/logoicon/TH.webp',
+    },
+    {
+      lang: 'EN',
+      label: 'English',
+      href: '/logoprofile/Resume_Fawas_Thongkham_EN.pdf',
+      flag: '/logoicon/EN.webp',
+    },
+  ];
+
+  useEffect(() => {
+    if (!isResumeOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (resumeDropdownRef.current && !resumeDropdownRef.current.contains(event.target as Node)) {
+        setIsResumeOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsResumeOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isResumeOpen]);
+
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (isOpen) {
@@ -45,6 +83,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
     } else {
       document.documentElement.classList.remove('menu-open');
       if (container) container.style.overflow = '';
+      setIsMobileResumeOpen(false);
     }
     return () => {
       document.documentElement.classList.remove('menu-open');
@@ -76,6 +115,9 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
       if (newVisible !== isVisibleRef.current) {
         isVisibleRef.current = newVisible;
         setIsVisible(newVisible);
+        if (!newVisible) {
+          setIsResumeOpen(false);
+        }
       }
 
       lastScrollTopRef.current = currentScrollTop;
@@ -269,18 +311,71 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                     }`}></span>
                 </button>
               ))}
-              <a
-                href="/logoprofile/Resume_Fawas_Thongkham_IT_Software_AI_Data.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="group flex items-center gap-2 px-6 py-2.5 bg-gradient-to-b from-blue-500 to-blue-700 text-white text-sm font-bold rounded-full shadow-[0_4px_0_#1e3a8a] hover:shadow-[0_6px_0_#1e3a8a] active:shadow-[0_1px_0_#1e3a8a] hover:-translate-y-0.5 active:translate-y-1 transition-all duration-200 ml-4"
-              >
-                <span className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)] flex items-center gap-2">
-                  <FiDownload size={16} />
-                  Resume
-                </span>
-              </a>
+              <div className="relative ml-4" ref={resumeDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsResumeOpen((prev) => !prev)}
+                  aria-expanded={isResumeOpen}
+                  aria-haspopup="menu"
+                  className="group flex items-center gap-2 px-5 py-2.5 bg-gradient-to-b from-blue-500 to-blue-700 text-white text-sm font-bold rounded-full shadow-[0_4px_0_#1e3a8a] hover:shadow-[0_6px_0_#1e3a8a] active:shadow-[0_1px_0_#1e3a8a] hover:-translate-y-0.5 active:translate-y-1 transition-all duration-200 cursor-pointer"
+                >
+                  <span className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)] flex items-center gap-2">
+                    <FiDownload size={16} />
+                    {t.resume}
+                    <FiChevronDown
+                      size={15}
+                      className={`transition-transform duration-200 ${isResumeOpen ? 'rotate-180' : ''}`}
+                    />
+                  </span>
+                </button>
+
+                <AnimatePresence>
+                  {isResumeOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      role="menu"
+                      className="absolute right-0 mt-3 w-48 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl p-1.5 z-50"
+                    >
+                      {resumeOptions.map((option) => (
+                        <a
+                          key={option.lang}
+                          href={option.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download
+                          role="menuitem"
+                          onClick={() => setIsResumeOpen(false)}
+                          className="group/item flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors duration-150"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <img
+                              src={option.flag}
+                              alt={option.lang}
+                              className="w-7 h-7 rounded-full object-cover shadow-sm"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="flex flex-col leading-tight">
+                              <span className="text-sm font-bold text-gray-800 dark:text-gray-100">
+                                {option.lang}
+                              </span>
+                              <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                                {option.label}
+                              </span>
+                            </div>
+                          </div>
+                          <FiDownload
+                            size={14}
+                            className="text-gray-400 group-hover/item:text-blue-600 dark:group-hover/item:text-blue-400 transition-colors"
+                          />
+                        </a>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               <ThemeToggle theme={theme} toggleTheme={toggleTheme} className="ml-4" />
               <button
                 onClick={toggleLang}
@@ -400,21 +495,70 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="w-full flex justify-center pb-10"
+                    className="w-full flex flex-col items-center pb-10 gap-3"
                   >
-                    <a
-                      href="/logoprofile/Resume_Fawas_Thongkham_IT_Software_AI_Data.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download
-                      onClick={() => setIsOpen(false)}
-                      className="group flex items-center justify-center gap-3 px-12 py-4 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold rounded-full shadow-[0_6px_0_#1e3a8a] hover:shadow-[0_8px_0_#1e3a8a] active:shadow-[0_2px_0_#1e3a8a] hover:-translate-y-0.5 active:translate-y-1 transition-all duration-200"
+                    <button
+                      type="button"
+                      onClick={() => setIsMobileResumeOpen((prev) => !prev)}
+                      aria-expanded={isMobileResumeOpen}
+                      className="group flex items-center justify-center gap-3 px-10 py-4 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold rounded-full shadow-[0_6px_0_#1e3a8a] hover:shadow-[0_8px_0_#1e3a8a] active:shadow-[0_2px_0_#1e3a8a] hover:-translate-y-0.5 active:translate-y-1 transition-all duration-200"
                     >
                       <span className="drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)] flex items-center gap-2">
                         <FiDownload size={20} />
-                        Resume
+                        {t.resume}
+                        <FiChevronDown
+                          size={18}
+                          className={`transition-transform duration-200 ${isMobileResumeOpen ? 'rotate-180' : ''}`}
+                        />
                       </span>
-                    </a>
+                    </button>
+
+                    <AnimatePresence>
+                      {isMobileResumeOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, y: -6 }}
+                          animate={{ opacity: 1, height: 'auto', y: 0 }}
+                          exit={{ opacity: 0, height: 0, y: -6 }}
+                          transition={{ duration: 0.2, ease: 'easeOut' }}
+                          className="w-full max-w-[260px] overflow-hidden"
+                        >
+                          <div className="flex flex-col gap-2 pt-2">
+                            {resumeOptions.map((option) => (
+                              <a
+                                key={option.lang}
+                                href={option.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download
+                                onClick={() => {
+                                  setIsMobileResumeOpen(false);
+                                  setIsOpen(false);
+                                }}
+                                className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:border-blue-300 dark:hover:border-blue-500/40 transition-colors duration-150"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <img
+                                    src={option.flag}
+                                    alt={option.lang}
+                                    className="w-8 h-8 rounded-full object-cover shadow-sm"
+                                    referrerPolicy="no-referrer"
+                                  />
+                                  <div className="flex flex-col leading-tight">
+                                    <span className="text-sm font-bold text-gray-800 dark:text-gray-100">
+                                      {option.lang}
+                                    </span>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                      {option.label}
+                                    </span>
+                                  </div>
+                                </div>
+                                <FiDownload size={16} className="text-blue-600 dark:text-blue-400" />
+                              </a>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </motion.div>
                 </nav>
               </motion.div>
