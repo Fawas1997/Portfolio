@@ -17,6 +17,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isMobileResumeOpen, setIsMobileResumeOpen] = useState(false);
   const resumeDropdownRef = React.useRef<HTMLDivElement>(null);
+  const mobileResumeRef = React.useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState(() => {
     const manual = localStorage.getItem('theme-manual');
     if (manual) return manual;
@@ -76,6 +77,14 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
   }, [isResumeOpen]);
 
   useEffect(() => {
+    if (!isMobileResumeOpen) return;
+    const timer = setTimeout(() => {
+      mobileResumeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [isMobileResumeOpen]);
+
+  useEffect(() => {
     const container = scrollContainerRef.current;
     if (isOpen) {
       document.documentElement.classList.add('menu-open');
@@ -90,6 +99,14 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
       if (container) container.style.overflow = '';
     };
   }, [isOpen, scrollContainerRef]);
+
+  useEffect(() => {
+    if (!isMobileResumeOpen) return;
+    const timer = setTimeout(() => {
+      mobileResumeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [isMobileResumeOpen]);
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -124,7 +141,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
 
       // Handle active section detection
       let currentSectionId = 'hero';
-      
+
       // If at the very top, always force 'hero'
       if (currentScrollTop < 150) {
         currentSectionId = 'hero';
@@ -139,7 +156,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
               offsetTop += el.offsetTop;
               el = el.offsetParent as HTMLElement;
             }
-            
+
             // If we have scrolled past this section (with a 200px offset for early activation)
             if (currentScrollTop >= offsetTop - 200) {
               currentSectionId = id;
@@ -219,7 +236,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
     activeSectionRef.current = id;
 
     const element = id === 'hero' ? null : document.getElementById(id);
-    
+
     let targetPosition = 0;
     if (element && id !== 'hero') {
       let offsetTop = 0;
@@ -232,7 +249,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
       const headerOffset = id === 'experience' ? (isMobile ? 30 : 40) : 0;
       targetPosition = Math.max(0, offsetTop - headerOffset);
     }
-    
+
     const startPosition = container.scrollTop;
     const distance = targetPosition - startPosition;
 
@@ -366,10 +383,9 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                               </span>
                             </div>
                           </div>
-                          <FiDownload
-                            size={14}
-                            className="text-gray-400 group-hover/item:text-blue-600 dark:group-hover/item:text-blue-400 transition-colors"
-                          />
+                          <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center shadow flex-shrink-0 transition-transform duration-150 group-hover/item:translate-y-0.5">
+                            <FiDownload size={12} />
+                          </span>
                         </a>
                       ))}
                     </motion.div>
@@ -435,9 +451,9 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="md:hidden fixed top-0 right-0 h-screen w-[75%] bg-white dark:bg-gray-900 z-50 shadow-2xl flex flex-col pt-24"
+                className="md:hidden fixed top-0 right-0 h-[100dvh] w-[75%] max-w-[320px] bg-white dark:bg-gray-900 z-50 shadow-2xl flex flex-col pt-16"
               >
-                <nav className="flex flex-col items-center py-4 px-6 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <nav className="flex flex-col items-center flex-1 py-2 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   {navLinks.map((link, index) => (
                     <motion.button
                       key={link.id}
@@ -445,7 +461,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.1 + index * 0.05 }}
                       onClick={() => scrollToSection(link.id)}
-                      className={`py-4 text-xl w-full font-bold transition-colors duration-300 text-center border-b border-gray-100 dark:border-gray-800 last:border-none ${activeSection === link.id
+                      className={`py-3 text-lg w-full font-bold transition-colors duration-300 text-center border-b border-gray-100 dark:border-gray-800 last:border-none ${activeSection === link.id
                         ? 'text-blue-500 dark:text-blue-400'
                         : 'text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400'
                         }`}
@@ -458,15 +474,15 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.4 }}
-                    className="flex items-center justify-center gap-8 mt-8 mb-8 w-full"
+                    className="flex items-center justify-center gap-8 mt-5 mb-5 w-full"
                   >
-                    <div className="flex flex-col items-center gap-3">
-                      <ThemeToggle 
-                        theme={theme} 
+                    <div className="flex flex-col items-center gap-2.5">
+                      <ThemeToggle
+                        theme={theme}
                         toggleTheme={() => {
                           toggleTheme();
                           setTimeout(() => setIsOpen(false), 100);
-                        }} 
+                        }}
                       />
                       <span className="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 drop-shadow-sm">{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
                     </div>
@@ -483,7 +499,7 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                         <img
                           src={language === 'th' ? '/logoicon/TH.webp' : '/logoicon/EN.webp'}
                           alt={language.toUpperCase()}
-                          className="w-12 h-12 rounded-full object-cover"
+                          className="w-11 h-11 rounded-full object-cover"
                           referrerPolicy="no-referrer"
                         />
                       </div>
@@ -492,19 +508,20 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                   </motion.div>
 
                   <motion.div
+                    ref={mobileResumeRef}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="w-full flex flex-col items-center pb-10 gap-3"
+                    className="w-full flex flex-col items-center pb-4 gap-2.5"
                   >
                     <button
                       type="button"
                       onClick={() => setIsMobileResumeOpen((prev) => !prev)}
                       aria-expanded={isMobileResumeOpen}
-                      className="group flex items-center justify-center gap-3 px-10 py-4 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold rounded-full shadow-[0_6px_0_#1e3a8a] hover:shadow-[0_8px_0_#1e3a8a] active:shadow-[0_2px_0_#1e3a8a] hover:-translate-y-0.5 active:translate-y-1 transition-all duration-200"
+                      className="group w-full max-w-[260px] flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-b from-blue-500 to-blue-700 text-white font-bold rounded-full shadow-[0_5px_0_#1e3a8a] hover:shadow-[0_6px_0_#1e3a8a] active:shadow-[0_1px_0_#1e3a8a] hover:-translate-y-0.5 active:translate-y-1 transition-all duration-200"
                     >
                       <span className="drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)] flex items-center gap-2">
-                        <FiDownload size={20} />
+                        <FiDownload size={18} />
                         {t.resume}
                         <FiChevronDown
                           size={18}
@@ -516,13 +533,13 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                     <AnimatePresence>
                       {isMobileResumeOpen && (
                         <motion.div
-                          initial={{ opacity: 0, height: 0, y: -6 }}
+                          initial={{ opacity: 0, height: 0, y: -4 }}
                           animate={{ opacity: 1, height: 'auto', y: 0 }}
-                          exit={{ opacity: 0, height: 0, y: -6 }}
+                          exit={{ opacity: 0, height: 0, y: -4 }}
                           transition={{ duration: 0.2, ease: 'easeOut' }}
                           className="w-full max-w-[260px] overflow-hidden"
                         >
-                          <div className="flex flex-col gap-2 pt-2">
+                          <div className="grid grid-cols-2 gap-2.5 pt-1.5">
                             {resumeOptions.map((option) => (
                               <a
                                 key={option.lang}
@@ -534,25 +551,27 @@ const Header: React.FC<HeaderProps> = ({ scrollContainerRef }) => {
                                   setIsMobileResumeOpen(false);
                                   setIsOpen(false);
                                 }}
-                                className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:border-blue-300 dark:hover:border-blue-500/40 transition-colors duration-150"
+                                className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 rounded-2xl bg-gray-50 dark:bg-gray-800/90 border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:border-blue-300 dark:hover:border-blue-500/40 active:scale-[0.97] transition-all duration-150"
                               >
-                                <div className="flex items-center gap-3">
+                                <div className="relative">
                                   <img
                                     src={option.flag}
                                     alt={option.lang}
-                                    className="w-8 h-8 rounded-full object-cover shadow-sm"
+                                    className="w-9 h-9 rounded-full object-cover shadow-sm"
                                     referrerPolicy="no-referrer"
                                   />
-                                  <div className="flex flex-col leading-tight">
-                                    <span className="text-sm font-bold text-gray-800 dark:text-gray-100">
-                                      {option.lang}
-                                    </span>
-                                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                                      {option.label}
-                                    </span>
-                                  </div>
+                                  <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center shadow">
+                                    <FiDownload size={9} />
+                                  </span>
                                 </div>
-                                <FiDownload size={16} className="text-blue-600 dark:text-blue-400" />
+                                <div className="flex flex-col items-center leading-tight">
+                                  <span className="text-sm font-bold text-gray-800 dark:text-gray-100">
+                                    {option.lang}
+                                  </span>
+                                  <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                                    {option.label}
+                                  </span>
+                                </div>
                               </a>
                             ))}
                           </div>
